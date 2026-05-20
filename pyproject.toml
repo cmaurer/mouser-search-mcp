@@ -1,0 +1,21 @@
+[project]
+name = "mouser-search-mcp"
+version = "0.1.0"
+description = "Model Context Protocol server for the Mouser Electronics Search API"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "mcp[cli]>=1.2.0",
+    "httpx>=0.27.0",
+]
+
+[project.scripts]
+mouser-search-mcp = "mouser_search_mcp.server:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mouser_search_mcp"]
