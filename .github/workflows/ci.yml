@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    name: Install + register tools (py${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install package
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+
+      - name: Verify FastMCP server boots and tools register
+        run: |
+          python - <<'PY'
+          import asyncio
+          from mouser_search_mcp.server import mcp
+
+          EXPECTED = {
+              "search_by_keyword",
+              "search_by_part_number",
+              "search_by_keyword_and_manufacturer",
+              "search_by_part_number_and_manufacturer",
+              "list_manufacturers",
+          }
+
+          async def check():
+              tools = await mcp.list_tools()
+              names = {t.name for t in tools}
+              missing = EXPECTED - names
+              extra = names - EXPECTED
+              assert not missing, f"missing tools: {sorted(missing)}"
+              assert not extra, f"unexpected tools: {sorted(extra)}"
+              print(f"OK: {len(names)} tools registered: {sorted(names)}")
+
+          asyncio.run(check())
+          PY
+
+  build:
+    name: Build sdist + wheel
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Build distributions
+        run: |
+          python -m pip install --upgrade pip build
+          python -m build
+
+      - name: Show artifacts
+        run: ls -la dist/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+          retention-days: 7

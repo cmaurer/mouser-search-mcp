@@ -19,3 +19,27 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/mouser_search_mcp"]
+
+[project.urls]
+Homepage = "https://github.com/cmaurer/mouser-search-mcp"
+Repository = "https://github.com/cmaurer/mouser-search-mcp"
+Issues = "https://github.com/cmaurer/mouser-search-mcp/issues"
+
+[tool.semantic_release]
+version_toml = ["pyproject.toml:project.version"]
+build_command = "python -m pip install build && python -m build"
+commit_message = "chore(release): {version}\n\n[skip ci]"
+tag_format = "v{version}"
+commit_parser = "angular"
+major_on_zero = false
+allow_zero_version = true
+
+[tool.semantic_release.branches.main]
+match = "main"
+prerelease = false
+
+[tool.semantic_release.changelog]
+exclude_commit_patterns = ['''^chore\(release\):''']
+
+[tool.semantic_release.remote]
+type = "github"
